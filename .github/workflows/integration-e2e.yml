@@ -1,0 +1,35 @@
+﻿name: Integration E2E Gate
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy example env
+        run: cp .env.example .env
+      - name: Build and start full stack
+        run: docker compose up -d --build
+      - name: Wait for services & verify health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/api/php/health && curl -sf http://localhost:80/ > /dev/null; then
+              echo "Services are healthy"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://localhost:8080/api/php/health | grep -q "backend-php"
+      - name: Verify prediction proxy endpoint
+        run: |
+          curl -sf -X POST http://localhost:8080/api/php/predict \
+            -H "Content-Type: application/json" \
+            -d @backend/test_payload.json | grep -q "prediction"
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v
