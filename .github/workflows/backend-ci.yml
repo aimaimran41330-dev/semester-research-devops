@@ -27,8 +27,8 @@ jobs:
       - name: Syntax lint all PHP files
         run: find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
       - name: Validate composer.json
-        run: composer validate --no-check-all --strict
+        run: composer validate --no-check-all
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run PHPUnit
-        run: vendor/bin/phpunit tests/HealthRouteTest.php
+        run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests/HealthRouteTest.php

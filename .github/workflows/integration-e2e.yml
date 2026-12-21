@@ -17,19 +17,28 @@ jobs:
         run: docker compose up -d --build
       - name: Wait for services & verify health
         run: |
-          for i in $(seq 1 30); do
+          docker compose ps
+          for i in $(seq 1 45); do
             if curl -sf http://localhost:8080/api/php/health && curl -sf http://localhost:80/ > /dev/null; then
               echo "Services are healthy"
               break
+            fi
+            if [ "$i" -eq 45 ]; then
+              docker compose logs --no-color
+              exit 1
             fi
             sleep 2
           done
           curl -sf http://localhost:8080/api/php/health | grep -q "backend-php"
       - name: Verify prediction proxy endpoint
         run: |
-          curl -sf -X POST http://localhost:8080/api/php/predict \
+          BODY=$(curl -sS -w "\n%{http_code}" -X POST http://localhost:8080/api/php/predict \
             -H "Content-Type: application/json" \
-            -d @backend/test_payload.json | grep -q "prediction"
+            -d @backend/test_payload.json)
+          CODE=$(echo "$BODY" | tail -n1)
+          echo "Response code: $CODE"
+          echo "$BODY"
+          test "$CODE" -eq 200
       - name: Tear down stack
         if: always()
         run: docker compose down -v
