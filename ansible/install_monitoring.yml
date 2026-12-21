@@ -1,0 +1,19 @@
+﻿---
+- name: Install and verify monitoring package across running containers
+  hosts: containers
+  gather_facts: false
+  tasks:
+    - name: Detect Alpine apk and install curl
+      ansible.builtin.raw: |
+        if command -v apk >/dev/null 2>&1; then
+          apk update && apk add --no-cache curl
+        elif command -v apt-get >/dev/null 2>&1; then
+          apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y curl
+        fi
+      register: install_res
+      changed_when: "'installing' in (install_res.stdout | lower) or 'setting up' in (install_res.stdout | lower)"
+
+    - name: Verify curl binary is available
+      ansible.builtin.raw: curl --version | head -n 1
+      register: verify_res
+      changed_when: false

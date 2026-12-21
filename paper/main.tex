@@ -1,0 +1,30 @@
+﻿\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{url}
+
+\title{End-to-End DevOps and Reproducible Research Architecture for Olist Customer Satisfaction Prediction}
+
+\author{\IEEEauthorblockN{Aima Imran}
+\IEEEauthorblockA{Department of Creative Technologies, BSSE Semester VII}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents the containerization, decoupled CI/CD automation, cloud deployment, and configuration management of an Olist e-commerce customer satisfaction prediction system integrating an Angular frontend, a PHP orchestration backend, and a Python/Flask machine learning microservice.
+\end{abstract}
+
+\section{Introduction}
+Customer satisfaction forecasting on marketplace datasets such as Olist supports proactive logistics and service interventions.
+
+\section{System Architecture, DevOps Pipeline \& Reproducibility}
+The platform comprises three containerized services on a Docker bridge network (\texttt{compose.yaml}): an Angular frontend, a PHP REST backend (\texttt{backend-php}), and a Flask ML microservice (\texttt{ml-service}). Independent GitHub Actions workflows validate PHP (\texttt{backend-ci.yml}) and Angular (\texttt{frontend-ci.yml}), while \texttt{integration-e2e.yml} gates deployment via end-to-end checks. Production hosting targets AWS EC2 with least-privilege security groups, and \texttt{ansible/install\_monitoring.yml} standardizes diagnostics across containers.
+
+\section{Conclusion}
+Mapping ML research artifacts into reproducible pipelines and infrastructure-as-code enables auditable deployment.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
